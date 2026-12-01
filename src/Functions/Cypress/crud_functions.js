@@ -1472,11 +1472,12 @@ export function runReportsManagerTests(args) {
 					fillForm(selector, report.fieldValues, report.schema);
 				}
 
+				const timeout = report.timeout || 10000; // default to 10 seconds if not specified
 
 				// Press Excel button
 				clickButtonIfExists(selector, 'excelBtn', {
 					callback: (node) => {
-						cy.wait('@postReportWaiter', { timeout: 10000 }).then((interception) => {
+						cy.wait('@postReportWaiter', { timeout }).then((interception) => {
 							expect(interception.response.headers['content-type']).to.include('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
 						});
 					},
@@ -1485,7 +1486,7 @@ export function runReportsManagerTests(args) {
 				// Press PDF button
 				clickButtonIfExists(selector, 'pdfBtn', {
 					callback: (node) => {
-						cy.wait('@postReportWaiter', { timeout: 10000 }).then((interception) => {
+						cy.wait('@postReportWaiter', { timeout }).then((interception) => {
 							expect(interception.response.headers['content-type']).to.include('pdf');
 						});
 					},
