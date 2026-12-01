@@ -61,6 +61,7 @@ export default function TreeNode(props) {
 		} = props,
 		styles = UiGlobals.styles,
 		item = datum.item,
+		isRoot = item.isRoot,
 		isExpanded = datum.isExpanded,
 		isLoading = datum.isLoading,
 		isPhantom = item.isPhantom,
@@ -130,6 +131,7 @@ export default function TreeNode(props) {
 
 		let className = clsx(
 			'TreeNode',
+			isRoot && 'rootNode',
 			'items-center',
 			'flex-1',
 			'grow-1',
