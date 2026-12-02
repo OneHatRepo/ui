@@ -137,7 +137,7 @@ export default function withPermissions(WrappedComponent, forceUsePermissions = 
 		}
 
 		const {
-				customPermissions,
+				customPermissions, // object containing custom permission checks or boolean values for specific permissions
 
 				// withAlert
 				alert,
@@ -162,7 +162,7 @@ export default function withPermissions(WrappedComponent, forceUsePermissions = 
 					return customPermissions.canUser(permission, modelToCheck, canUser); // this can be used to shift the permission check to an arbitrary function. It passes standard canUser, so it can be used within the custom function if needed
 				}
 				if (customPermissions?.hasOwnProperty(permission)) {
-					return customPermissions[permission];
+					return customPermissions[permission]; // if the customPermissions object has a direct boolean value for this permission, use it
 				}
 				return canUser(permission, modelToCheck);
 			};
