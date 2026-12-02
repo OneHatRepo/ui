@@ -2,7 +2,8 @@ import { useEffect, } from 'react';
 import {
 	HStack,
 	Text,
-} from '@onehat-gluestack';
+} from '../../Components/Gluestack/index.js';
+import clsx from 'clsx';
 import {
 	CURRENT_MODE,
 	UI_MODE_WEB,
@@ -100,22 +101,21 @@ function FileComponent(props) {
 		return <Loading {...(testID ? testProps(testID) : {})} />;
 	}
 
-	let dataSet = null;
-	if (UiGlobals.useTestProps && !isEmptyValue(value)) {
-		dataSet = { value };
-	}
-
+	const
+		inputTestProps = testProps('input'),
+		domSafeInputTestProps = inputTestProps.testID ? { 'data-testid': inputTestProps.testID } : inputTestProps,
+		dataValueProps = UiGlobals.useTestProps && !isEmptyValue(value) ? { 'data-value': _.isNil(value) ? '' : String(value) } : {};
 	let assembledComponents = null;
 	if (_.isEmpty(filesContent)) {
 		assembledComponents = 
 			<HStack
 				{...(testID ? testProps(testID) : {})}
-				dataSet={dataSet}
+				{...dataValueProps}
 				data-file-value=""
 				data-file-name=""
 			>
 				<input
-					{...testProps('input')}
+					{...domSafeInputTestProps}
 					type="text"
 					value={_.isNil(value) ? '' : String(value)}
 					onChange={(e) => {
@@ -134,26 +134,27 @@ function FileComponent(props) {
 					{...testProps('selectFileBtn')}
 					onPress={() => openFilePicker()}
 					text="Select File"
+					className="mx-2"
 				/>
 			</HStack>;
 	} else {
 		assembledComponents = 
 			<HStack
 				{...(testID ? testProps(testID) : {})}
-				dataSet={dataSet}
+				{...dataValueProps}
 				data-file-value={_.isNil(value) ? '' : String(value)}
 				data-file-name={plainFiles[0]?.name || ''}
-				className={`
-					px-3
-					py-1
-					items-center
-					rounded-[5px]
-					border
-					border-primary.700
-				`}
+				className={clsx(
+					'px-3',
+					'py-1',
+					'items-center',
+					'rounded-[5px]',
+					'border',
+					'border-primary.700'
+				)}
 			>
 				<input
-					{...testProps('input')}
+					{...domSafeInputTestProps}
 					type="text"
 					value={_.isNil(value) ? '' : String(value)}
 					onChange={(e) => {
@@ -176,11 +177,11 @@ function FileComponent(props) {
 						className: 'text-grey-600',
 					}}
 					onPress={() => clear()}
-					className={`
-						h-full
-						mr-1
-						${styles.FORM_COMBO_TRIGGER_CLASSNAME}
-					`}
+					className={clsx(
+						'h-full',
+						'mr-1',
+						styles.FORM_COMBO_TRIGGER_CLASSNAME
+					)}
 				/>
 				<Text>{plainFiles[0].name}</Text>
 			</HStack>;

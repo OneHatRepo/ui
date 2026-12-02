@@ -10,6 +10,7 @@ import {
 	DUPLICATE,
 	PRINT,
 	UPLOAD_DOWNLOAD,
+	DOWNLOAD,
 } from '../../Constants/Commands.js';
 import UiGlobals from '../../UiGlobals.js';
 import oneHatData from '@onehat/data';
@@ -97,6 +98,9 @@ export function canUser(permission, modelToCheck = null) {
 					hasEditPermission = canUser(EDIT, modelToCheck),
 					hasDeletePermission = canUser(DELETE, modelToCheck);
 				return hasViewPermission && hasAddPermission && hasEditPermission && hasDeletePermission;
+			}
+			case DOWNLOAD: {
+				return canUser(VIEW, modelToCheck);
 			}
 			default:
 				// do nothing

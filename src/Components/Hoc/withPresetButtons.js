@@ -12,6 +12,10 @@ import {
 	LINK,
 	UNLINK,
 } from '../../Constants/Commands.js';
+import {
+	DOWNLOAD_MODES__GRID,
+} from '../../Constants/DownloadModes.js';
+import downloadGrid from '../../Functions/downloadGrid.js';
 import Inflector from 'inflector-js';
 import Clipboard from '../Icons/Clipboard.js';
 import Duplicate from '../Icons/Duplicate.js';
@@ -43,7 +47,6 @@ const presetButtons = [
 	DUPLICATE,
 	// PRINT,
 	UPLOAD_DOWNLOAD,
-	DOWNLOAD,
 ];
 
 export default function withPresetButtons(WrappedComponent) {
@@ -218,15 +221,15 @@ export default function withPresetButtons(WrappedComponent) {
 					case UPLOAD_DOWNLOAD:
 						if (!useUploadDownload) {
 							isDisabled = true;
-						} else if (canUser && !canUser(UPLOAD_DOWNLOAD)) { // check Permissions
-							isDisabled = true;
-						}
-						break;
-					case DOWNLOAD:
-						if (!useDownload) {
-							isDisabled = true;
-						} else if (canUser && !(canUser(DOWNLOAD) || canUser(UPLOAD_DOWNLOAD))) { // check Permissions
-							isDisabled = true;
+						} else {
+							if (canUser) {
+								const
+									userCanUploadDownload = canUser(UPLOAD_DOWNLOAD),
+									userCanDownload = canUser(DOWNLOAD); // still show it if user can only download. Actual UploadDownloadWindow will hide upload functionality
+								if (!userCanUploadDownload && !userCanDownload) {
+									isDisabled = true;
+								}
+							}
 						}
 						break;
 					default:
@@ -478,26 +481,29 @@ export default function withPresetButtons(WrappedComponent) {
 					case UPLOAD_DOWNLOAD:
 						key = 'uploadDownloadBtn';
 						text = 'Upload/Download';
-						handler = (parent, e) => {
-							if (onUploadDownload) {
-								onUploadDownload();
+						let isDownloadOnly = false;
+						if (canUser) {
+							const
+								userCanUploadDownload = canUser(UPLOAD_DOWNLOAD),
+								userCanDownload = canUser(DOWNLOAD);
+							if (!userCanUploadDownload && userCanDownload) {
+								text = 'Download Grid Contents';
+								isDownloadOnly = true;
 							}
-						};
-						icon = UploadDownload;
-						if (!onUploadDownload) {
-							isDisabled = true;
 						}
-						break;
-					case DOWNLOAD:
-						key = 'downloadBtn';
-						text = 'Download';
 						handler = (parent, e) => {
-							if (onDownload) {
-								onDownload();
+							if (isDownloadOnly) {
+								if (onDownload) {
+									onDownload();
+								}
+							} else {
+								if (onUploadDownload) {
+									onUploadDownload();
+								}
 							}
 						};
-						icon = Download;
-						if (!onDownload) {
+						icon = isDownloadOnly ? Download : UploadDownload;
+						if (!onUploadDownload && !onDownload) {
 							isDisabled = true;
 						}
 						break;
@@ -604,17 +610,13 @@ export default function withPresetButtons(WrappedComponent) {
 				});
 			},
 			onDownload = () => {
-				showModal({
-					body: <UploadsDownloadsWindow
-								reference="downloads"
-								onClose={hideModal}
-								isDownloadOnly={true}
-								Repository={Repository}
-								columnsConfig={getColumnsConfigForDownload()}
-								downloadHeaders={downloadHeaders}
-								downloadParams={downloadParams}
-							/>,
-					onCancel: hideModal,
+				// just do the download immediately
+				downloadGrid({
+					Repository,
+					columnsConfig: getColumnsConfigForDownload(),
+					downloadParams,
+					downloadHeaders,
+					mode: DOWNLOAD_MODES__GRID,
 				});
 			};
 			// onPrint = () => {
