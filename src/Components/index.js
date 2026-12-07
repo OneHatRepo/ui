@@ -287,6 +287,7 @@ import Panel from './Panel/Panel.js';
 // import Picker from './Panel/Picker.js';
 import PlusMinusButton from './Buttons/PlusMinusButton.js';
 import PmCalcDebugViewer from './Pms/Viewer/PmCalcDebugViewer.js';
+import PmEventManualTypesCombo from './Pms/Form/Field/Combo/PmEventManualTypesCombo.js';
 import PmStatusesViewer from './Pms/Viewer/PmStatusesViewer.js';
 // import QrCodeViewer from './Viewer/QrCodeViewer.js'; // project must import this in registerComponents.js, since it requires a dependency on react-qr-code
 import RadioGroup from './Form/Field/RadioGroup/RadioGroup.js';
@@ -597,6 +598,7 @@ const components = {
 	// Picker,
 	PlusMinusButton,
 	PmCalcDebugViewer,
+	PmEventManualTypesCombo,
 	PmStatusesViewer,
 	// QrCodeViewer,
 	RadioGroup,
