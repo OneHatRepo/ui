@@ -105,6 +105,7 @@ function Form(props) {
 			buttonGroupProps = {}, // buttons in footer
 			checkIsEditingDisabled = true,
 			disableLabels = false,
+			disableLabelStacking = false,
 			disableDirtyIcon = false,
 			disableModeHeader = false,
 			disableClose = false,
@@ -884,7 +885,7 @@ function Form(props) {
 					if (labelWidth) {
 						style.width = labelWidth;
 					}
-					if (containerWidth > styles.FORM_STACK_ROW_THRESHOLD) {
+					if (disableLabelStacking || containerWidth > styles.FORM_STACK_ROW_THRESHOLD) {
 						if (!style.width) {
 							style.width = '170px';
 						}
@@ -1093,7 +1094,7 @@ function Form(props) {
 								if (labelWidth) {
 									style.width = labelWidth;
 								}
-								if (containerWidth > styles.FORM_STACK_ROW_THRESHOLD) {
+								if (disableLabelStacking || containerWidth > styles.FORM_STACK_ROW_THRESHOLD) {
 									if (!style.width) {
 										style.width = '170px';
 									}

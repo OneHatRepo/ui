@@ -101,6 +101,7 @@ const WITH_MODAL_MARKER = Symbol.for('alreadyHasWithModal');
  * Optional content behavior overrides:
  * - minH: minimum modal height.
  * - maxH: cap modal height while allowing content-driven height when content is shorter.
+ * - isBodyScrollable: whether the modal Panel should scroll around its body (default true).
  * - disableContentAnimation: true to disable ModalContent entering/exiting animations.
  * - modalContentPointerEvents: override ModalContent pointerEvents (for example 'box-none').
  * - modalContentClassName: extra classes merged into ModalContent.
@@ -217,6 +218,7 @@ export default function withModal(WrappedComponent) {
 					testID = null,
 					stackMode = 'push', // 'push' or 'replace'
 					showBackdrop = true,
+					isBodyScrollable = true,
 					disableContentAnimation = false,
 					modalContentClassName = null,
 					modalContentPointerEvents = 'auto',
@@ -316,6 +318,7 @@ export default function withModal(WrappedComponent) {
 					whichModal,
 					testID: testID || 'Modal',
 					showBackdrop,
+					isBodyScrollable,
 					disableContentAnimation,
 					modalContentClassName,
 					modalContentPointerEvents,
@@ -609,7 +612,7 @@ export default function withModal(WrappedComponent) {
 							fillParentHeight={!!adjustedH || !!adjustedMinH}
 							onClose={isTopModal && modal.canClose ? () => invokeCloseAndHide(modal) : null}
 							footer={footer}
-							isScrollable={true}
+							isScrollable={modal.isBodyScrollable}
 						>{modalBody}</Panel>;
 				}
 				return modalBody;

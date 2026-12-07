@@ -1221,13 +1221,16 @@ function GridComponent(props) {
 				})();
 			
 			showModal({
-				title: 'Column Selector',
-				includeReset: true,
-				includeCancel: true,
+				title: 'Columns Selector',
+				canClose: true,
+				includeCancel: false,
 				maxH: 800,
-				w: styles.FORM_STACK_ROW_THRESHOLD + 10,
+				w: 350,
+				isBodyScrollable: false,
 				body: <Form
 							editorType={EDITOR_TYPE__PLAIN}
+							disableLabelStacking={true}
+							alwaysShowCancelButton={true}
 							columnDefaults={{
 								labelWidth: '250px',
 							}}
@@ -1259,6 +1262,9 @@ function GridComponent(props) {
 									}
 								});
 								setLocalColumnsConfig(newColumnsConfig);
+							}}
+							onCancel={() => {
+								hideModal();
 							}}
 						/>,
 			});
