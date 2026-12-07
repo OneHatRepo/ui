@@ -150,6 +150,7 @@ function withAlert(WrappedComponent) {
 					stackMode: 'push',
 					showBackdrop: true,
 				});
+				return modalId;
 			},
 			onConfirm = (message, onYes, includeCancel = false, onNo) => {
 				let modalId;
@@ -179,6 +180,7 @@ function withAlert(WrappedComponent) {
 					stackMode: 'push',
 					showBackdrop: true,
 				});
+				return modalId;
 			},
 			onInfo = (message) => {
 				let modalId;
@@ -197,6 +199,7 @@ function withAlert(WrappedComponent) {
 					stackMode: 'push',
 					showBackdrop: true,
 				});
+				return modalId;
 			};
 
 		if (!showModal) {

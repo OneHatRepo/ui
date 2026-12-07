@@ -112,11 +112,14 @@ function Report(props) {
 			});
 		},
 		downloadReport = async (args) => {
+			let modalId;
 			try {
-				alert('Download started');
+				modalId = showInfo('Download started');
 				await getReport(args);
 			} catch (error) {
 				alert(error?.message || 'Unable to download report. Please try again.');
+			} finally {
+				hideModal({ modalId });
 			}
 		},
 		manageReportSchedules = async (formData) => {
