@@ -1392,7 +1392,7 @@ function AttachmentsElement(props) {
 												}
 											</VStack>;
 								},
-								getNodeIcon: (node) => {
+								getNodeIcon: (node, state) => {
 									return Folder;
 								},
 								onChangeSelection: (selection) => {
