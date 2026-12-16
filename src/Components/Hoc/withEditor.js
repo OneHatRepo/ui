@@ -933,6 +933,10 @@ export default function withEditor(WrappedComponent, isTree = false) {
 					await getListeners().onAfterDelete(selection);
 				}
 				setSelection([]);
+				if (editorType === EDITOR_TYPE__SIDE) {
+					// Allow the side editor to close when an added record is deleted.
+					setIsAdding(false);
+				}
 				if (cb) {
 					cb(selection);
 				}

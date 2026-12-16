@@ -1845,7 +1845,7 @@ function Form(props) {
 		if (_.isEmpty(formState.dirtyFields) && !isPhantom && !isAddMode) {
 			isSaveDisabled = true;
 		}
-		if (onDelete && resolvedEditorMode === EDITOR_MODE__EDIT && isSingle) {
+		if (onDelete && (resolvedEditorMode === EDITOR_MODE__EDIT || isPhantom) && isSingle) {
 			showDeleteBtn = true;
 		}
 		if (!isEditorViewOnly && (isEditableMode || editorType === EDITOR_TYPE__PLAIN) && !hideResetButton) {
@@ -1920,8 +1920,8 @@ function Form(props) {
 								isDisabled={isDisabled}
 							/>;
 				})}
-				{onDelete && !crudJoinedRecordDirectly && getEditorMode() === EDITOR_MODE__EDIT && isSingle &&
-					// Delete button for single record in edit mode, not part of a joined record
+				{showDeleteBtn && !crudJoinedRecordDirectly &&
+					// Delete button for a single editable record or an unsaved phantom record
 					<HStack className="flex-1 justify-start">
 						<Button
 							{...testProps('deleteBtn')}
