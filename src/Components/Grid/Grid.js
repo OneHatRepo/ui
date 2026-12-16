@@ -315,6 +315,7 @@ function GridComponent(props) {
 		rowRefs = useRef([]),
 		previousEntitiesLength = useRef(0),
 		handledNavigationIntentRef = useRef(null),
+		pendingNavigationIntentRef = useRef(null),
 		paginationSelectionGuardRef = useRef({
 			source: null,
 			pending: new Set(),
@@ -1607,6 +1608,24 @@ function GridComponent(props) {
 			return true;
 		};
 
+	function selectPendingNavigationRecord() {
+		// this function attempts to select the record specified by the pending navigation intent, if it exists in the repository.
+		const intent = pendingNavigationIntentRef.current;
+		if (!intent) {
+			return;
+		}
+
+		// Repository loads and filter callbacks can finish in either order, so
+		// leave the intent pending until the requested record is available.
+		const record = Repository.getById(intent.id);
+		if (!record) {
+			return;
+		}
+
+		pendingNavigationIntentRef.current = null;
+		self.setSelection([record]);
+		onNavigationIntentHandled?.();
+	}
 
 	if (forceLoadOnRender && disableLoadOnRender) {
 		throw new Error('incompatible config! forceLoadOnRender and disableLoadOnRender cannot both be true');
@@ -1626,6 +1645,7 @@ function GridComponent(props) {
 		// Replace the complete visible filter set so q identifies the requested
 		// record and no unrelated UI filters continue hiding it.
 		handledNavigationIntentRef.current = navigationIntent;
+		pendingNavigationIntentRef.current = navigationIntent;
 		self.setFilters(
 			[{ // filters
 				field: 'q',
@@ -1635,12 +1655,7 @@ function GridComponent(props) {
 			}],
 			true, // doSetSlots
 			false, // save
-			() => { // callback
-				// select the record after setting the filters
-				const record = Repository.getById(navigationIntent.id);
-				self.setSelection(record ? [record] : []);
-				onNavigationIntentHandled?.();
-			}
+			selectPendingNavigationRecord // callback (this may run before the refreshed repository contains the record. Repository.load's handler will retry if selection is still pending.
 		);
 	}, [navigationIntent, onNavigationIntentHandled, self, Repository]);
 
@@ -1772,6 +1787,7 @@ function GridComponent(props) {
 					if (_.isFunction(refreshSelection)) {
 						refreshSelection();
 					}
+					selectPendingNavigationRecord(); // A second load may be caused by the destination's selector filter.
 					if (onGridLoad) {
 						onGridLoad(self, getLoadCause());
 					}

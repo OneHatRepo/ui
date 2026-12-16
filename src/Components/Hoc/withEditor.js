@@ -86,6 +86,7 @@ export default function withEditor(WrappedComponent, isTree = false) {
 				stayInEditModeOnSelectionChange = false,
 				inheritParentEditorMode = true,
 				ignoreGlobalStayInEditModeOnSelectionChange = false,
+				navigationIntent,
 
 				// withComponent
 				self,
@@ -123,6 +124,7 @@ export default function withEditor(WrappedComponent, isTree = false) {
 			editorStateRef = useRef(),
 			newEntityDisplayValueRef = useRef(),
 			editorModeRef = useRef(initialEditorMode),
+			navigationEditorModeRef = useRef(null),
 			isIgnoreNextSelectionChangeRef = useRef(false),
 			isEditorShownRef = useRef(false),
 			isJoinEditorShownRef = useRef(false),
@@ -134,6 +136,12 @@ export default function withEditor(WrappedComponent, isTree = false) {
 			[isSaving, setIsSaving] = useState(false),
 			[isEditorViewOnly, setIsEditorViewOnly] = useState(canEditorViewOnly), // current state of whether editor is in view-only mode
 			[lastSelection, setLastSelection] = useState(),
+			requestedNavigationEditorMode = navigationIntent?.type === 'SHOW_RECORD' && navigationIntent.mode === EDITOR_MODE__EDIT ? { id: navigationIntent.id, mode: EDITOR_MODE__EDIT, } : null; // this allows navigation intents to select the matching record and open its editor in EDIT mode.
+		if (requestedNavigationEditorMode) {
+			navigationEditorModeRef.current = requestedNavigationEditorMode;
+		}
+
+		const
 			setIsIgnoreNextSelectionChange = (bool) => {
 				isIgnoreNextSelectionChangeRef.current = bool;
 			},
@@ -1532,9 +1540,19 @@ export default function withEditor(WrappedComponent, isTree = false) {
 					);
 				};
 
+				// navigation intents may want to open the editor in EDIT mode for a new selection.
+				const shouldOpenNavigationSelectionInEditMode = navigationEditorModeRef.current?.mode === EDITOR_MODE__EDIT && selection.length === 1 && String(selection[0].id) === String(navigationEditorModeRef.current.id);
+				if (navigationEditorModeRef.current && selection.length && !shouldOpenNavigationSelectionInEditMode) {
+					navigationEditorModeRef.current = null;
+				}
+
 				// calculateEditorMode gets called only on selection changes
 				let mode;
-				if (editorType === EDITOR_TYPE__SIDE && !_.isNil(UiGlobals.isSideEditorAlwaysEditMode) && UiGlobals.isSideEditorAlwaysEditMode) {
+				if (shouldOpenNavigationSelectionInEditMode) {
+					// A navigation-selected record explicitly overrides the usual
+					// single-selection default of view mode.
+					mode = EDITOR_MODE__EDIT;
+				} else if (editorType === EDITOR_TYPE__SIDE && !_.isNil(UiGlobals.isSideEditorAlwaysEditMode) && UiGlobals.isSideEditorAlwaysEditMode) {
 					// special case: side editor is always edit mode
 					mode = EDITOR_MODE__EDIT;
 				} else {
