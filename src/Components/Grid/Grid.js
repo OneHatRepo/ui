@@ -196,6 +196,8 @@ function GridComponent(props) {
 			selectorSelectedField = 'id',
 			noSelectorMeansNoResults = false,
 			disableSelectorSelected = false,
+			navigationIntent,
+			onNavigationIntentHandled,
 
 			// DND
 			canRowsReorder = false,
@@ -312,6 +314,7 @@ function GridComponent(props) {
 		footerToolbarRef = useRef(null),
 		rowRefs = useRef([]),
 		previousEntitiesLength = useRef(0),
+		handledNavigationIntentRef = useRef(null),
 		paginationSelectionGuardRef = useRef({
 			source: null,
 			pending: new Set(),
@@ -1608,6 +1611,38 @@ function GridComponent(props) {
 	if (forceLoadOnRender && disableLoadOnRender) {
 		throw new Error('incompatible config! forceLoadOnRender and disableLoadOnRender cannot both be true');
 	}
+
+	useEffect(() => {
+		if (navigationIntent?.type !== 'SHOW_RECORD') {
+			return;
+		}
+		if (handledNavigationIntentRef.current === navigationIntent) {
+			return;
+		}
+		if (!self?.setFilters) {
+			throw new Error('SHOW_RECORD requires a grid with filters enabled.');
+		}
+
+		// Replace the complete visible filter set so q identifies the requested
+		// record and no unrelated UI filters continue hiding it.
+		handledNavigationIntentRef.current = navigationIntent;
+		self.setFilters(
+			[{ // filters
+				field: 'q',
+				title: 'Search all text fields',
+				type: 'Input',
+				value: 'id:' + navigationIntent.id,
+			}],
+			true, // doSetSlots
+			false, // save
+			() => { // callback
+				// select the record after setting the filters
+				const record = Repository.getById(navigationIntent.id);
+				self.setSelection(record ? [record] : []);
+				onNavigationIntentHandled?.();
+			}
+		);
+	}, [navigationIntent, onNavigationIntentHandled, self, Repository]);
 
 	useEffect(() => {
 		if (!isInited) {

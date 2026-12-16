@@ -161,7 +161,10 @@ export default function withFilters(WrappedComponent) {
 			[slots, setSlots] = useState(startingSlots), // array of field names user is currently filtering on; blank slots have a null entry in array
 			[previousFilterNames, setPreviousFilterNames] = useState([]), // names of filters the repository used last query
 			[isHorizontalScrollbarShown, setIsHorizontalScrollbarShown] = useState(false),
-			setFilters = (filters, doSetSlots = true, save = true) => {
+			setFilters = (filters, doSetSlots = true, save = true, callback) => {
+				if (callback) {
+					filterCallbackRef.current = callback;
+				}
 				setFiltersRaw(filters);
 
 				if (doSetSlots) {
