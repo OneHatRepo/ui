@@ -314,7 +314,6 @@ function GridComponent(props) {
 		footerToolbarRef = useRef(null),
 		rowRefs = useRef([]),
 		previousEntitiesLength = useRef(0),
-		handledNavigationIntentRef = useRef(null),
 		pendingNavigationIntentRef = useRef(null),
 		paginationSelectionGuardRef = useRef({
 			source: null,
@@ -1632,19 +1631,18 @@ function GridComponent(props) {
 	}
 
 	useEffect(() => {
+		// Grid can handle navigation intents.
+		// This useEffect handles the SHOW_RECORD navigation intent by setting the appropriate filters and selecting the record once it is available.
 		if (navigationIntent?.type !== 'SHOW_RECORD') {
 			return;
 		}
-		if (handledNavigationIntentRef.current === navigationIntent) {
+		if (pendingNavigationIntentRef.current === navigationIntent) {
 			return;
 		}
 		if (!self?.setFilters) {
 			throw new Error('SHOW_RECORD requires a grid with filters enabled.');
 		}
 
-		// Replace the complete visible filter set so q identifies the requested
-		// record and no unrelated UI filters continue hiding it.
-		handledNavigationIntentRef.current = navigationIntent;
 		pendingNavigationIntentRef.current = navigationIntent;
 		self.setFilters(
 			[{ // filters
@@ -1655,7 +1653,7 @@ function GridComponent(props) {
 			}],
 			true, // doSetSlots
 			false, // save
-			selectPendingNavigationRecord // callback (this may run before the refreshed repository contains the record. Repository.load's handler will retry if selection is still pending.
+			selectPendingNavigationRecord // callback; a load handler retries if needed
 		);
 	}, [navigationIntent, onNavigationIntentHandled, self, Repository]);
 

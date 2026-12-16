@@ -124,7 +124,7 @@ export default function withEditor(WrappedComponent, isTree = false) {
 			editorStateRef = useRef(),
 			newEntityDisplayValueRef = useRef(),
 			editorModeRef = useRef(initialEditorMode),
-			navigationEditorModeRef = useRef(null),
+			navigationEditRecordIdRef = useRef(null),
 			isIgnoreNextSelectionChangeRef = useRef(false),
 			isEditorShownRef = useRef(false),
 			isJoinEditorShownRef = useRef(false),
@@ -135,10 +135,11 @@ export default function withEditor(WrappedComponent, isTree = false) {
 			[isAdding, setIsAdding] = useState(false),
 			[isSaving, setIsSaving] = useState(false),
 			[isEditorViewOnly, setIsEditorViewOnly] = useState(canEditorViewOnly), // current state of whether editor is in view-only mode
-			[lastSelection, setLastSelection] = useState(),
-			requestedNavigationEditorMode = navigationIntent?.type === 'SHOW_RECORD' && navigationIntent.mode === EDITOR_MODE__EDIT ? { id: navigationIntent.id, mode: EDITOR_MODE__EDIT, } : null; // this allows navigation intents to select the matching record and open its editor in EDIT mode.
-		if (requestedNavigationEditorMode) {
-			navigationEditorModeRef.current = requestedNavigationEditorMode;
+			[lastSelection, setLastSelection] = useState();
+
+		if (navigationIntent?.type === 'SHOW_RECORD' && navigationIntent.mode === EDITOR_MODE__EDIT) {
+			// Allow navigation intents to select a matching record and open itseditor in EDIT mode even if the intent is cleared before selection.
+			navigationEditRecordIdRef.current = navigationIntent.id;
 		}
 
 		const
@@ -1541,9 +1542,9 @@ export default function withEditor(WrappedComponent, isTree = false) {
 				};
 
 				// navigation intents may want to open the editor in EDIT mode for a new selection.
-				const shouldOpenNavigationSelectionInEditMode = navigationEditorModeRef.current?.mode === EDITOR_MODE__EDIT && selection.length === 1 && String(selection[0].id) === String(navigationEditorModeRef.current.id);
-				if (navigationEditorModeRef.current && selection.length && !shouldOpenNavigationSelectionInEditMode) {
-					navigationEditorModeRef.current = null;
+				const shouldOpenNavigationSelectionInEditMode = selection.length === 1 && selection[0].id === navigationEditRecordIdRef.current;
+				if (navigationEditRecordIdRef.current !== null && selection.length && !shouldOpenNavigationSelectionInEditMode) {
+					navigationEditRecordIdRef.current = null;
 				}
 
 				// calculateEditorMode gets called only on selection changes
